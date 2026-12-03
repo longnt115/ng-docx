@@ -1,0 +1,7 @@
+# The vendored engine keeps upstream formatting. Upstream formats it with its own settings, and a
+# reformat would turn the sync check (tools/sync-check.mjs) into noise. The format scripts list
+# projects/ and tools/ only; this stops an editor or a bare `prettier .` from rewriting the engine.
+packages/
+dist/
+.angular/
+pnpm-lock.yaml

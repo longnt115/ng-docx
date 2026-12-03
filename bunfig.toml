@@ -1,0 +1,10 @@
+# Bun settings for the engine test suite (packages/engine). The Angular projects test with
+# Vitest through the Angular builder, not with `bun test` (ticket "Angular component testing").
+
+[test]
+# Run Bun's unit tests from the workspace packages directory.
+root = "./packages"
+# Register happy-dom before any test module: modules that capture `document` at module
+# scope are evaluated once per process, so per-file registration made the result depend on
+# file ordering.
+preload = ["./scripts/test/preload-dom.ts"]

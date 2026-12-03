@@ -1,0 +1,21 @@
+@ronn/docx-engine
+Copyright (c) the @ronn/docx-engine contributors.
+
+This product includes software derived from @docx-editor.dev/core, version 2.41.1,
+developed by Eigenpal, Inc. and the docx-editor.dev contributors
+(https://github.com/eigenpal/docx-editor), licensed under the Apache License, Version 2.0.
+
+Source commit: 4b8c345b0854c9a65ca7085b11e0fc718bd3a836 (packages/core).
+
+This is a modified copy, not the original. The changes are listed in CHANGES.md.
+In short: the package name in the import specifiers is renamed, and a few files
+that depend on other upstream packages or on upstream documentation are removed
+or adjusted.
+
+Third-party notices that travel with this copy are in LICENSE (Apache-2.0),
+licenses/ECMA-376.md, licenses/HarfBuzz-COPYING.txt, and
+licenses/MaterialSymbols-NOTICE.md.
+
+At the source commit, upstream has no NOTICE file in packages/core (checked on the git
+tree). This NOTICE adds the attribution that section 4 of the Apache License, Version 2.0,
+asks of a modified copy. A legal check of this file is still required before release.

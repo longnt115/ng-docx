@@ -1,0 +1,22 @@
+{
+  "name": "@ronn/ngx-docx",
+  "version": "0.1.0",
+  "peerDependencies": {
+    "@angular/common": "^21.0.0 || ^22.0.0",
+    "@angular/core": "^21.0.0 || ^22.0.0",
+    "@ronn/docx-engine": ">=0.1.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@ronn/docx-engine": "workspace:*",
+    "@angular/common": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "rxjs": "~7.8.0"
+  }
+}

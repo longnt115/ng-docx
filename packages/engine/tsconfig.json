@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "declaration": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@ronn/docx-engine": ["./src/index.ts"],
+      "@ronn/docx-engine/automation": ["./src/automation/index.ts"],
+      "@ronn/docx-engine/binding": ["./src/binding/index.ts"],
+      "@ronn/docx-engine/collaboration/replication": ["./src/collaboration/replication.ts"],
+      "@ronn/docx-engine/collaboration": ["./src/collaboration/index.ts"],
+      "@ronn/docx-engine/contracts/editor": ["./src/contracts/editor.ts"],
+      "@ronn/docx-engine/contracts/document": ["./src/contracts/document.ts"],
+      "@ronn/docx-engine/contracts/interaction": ["./src/contracts/interaction.ts"],
+      "@ronn/docx-engine/contracts/modules": ["./src/contracts/modules.ts"],
+      "@ronn/docx-engine/contracts/types": ["./src/contracts/types-barrel.ts"],
+      "@ronn/docx-engine/layout": ["./src/layout/index.ts"],
+      "@ronn/docx-engine/output": ["./src/output/index.ts"],
+      "@ronn/docx-engine/store": ["./src/store/index.ts"],
+      "@ronn/docx-engine/editor": ["./src/editor/index.ts"],
+      "@ronn/docx-engine/export": ["./src/export/index.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": [
+    "src/store/__tests__",
+    "src/layout/__tests__",
+    "src/output/__tests__",
+    "src/binding/__tests__",
+    "src/editor/__tests__"
+  ]
+}

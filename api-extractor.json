@@ -1,0 +1,29 @@
+{
+  // API snapshot of @ronn/ngx-docx: the public surface a consumer sees. `pnpm run api:check` fails
+  // when the built declarations differ from docs/api/ngx-docx.api.md; `pnpm run api:extract` rewrites it.
+  // Build the library first (`ng build ngx-docx`). The engine's own types are referenced, not
+  // expanded: they belong to @ronn/docx-engine.
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  "projectFolder": ".",
+  "mainEntryPointFilePath": "<projectFolder>/dist/ngx-docx/types/ronn-ngx-docx.d.ts",
+  "bundledPackages": [],
+  "compiler": { "tsconfigFilePath": "<projectFolder>/projects/ngx-docx/tsconfig.lib.json" },
+  "apiReport": {
+    "enabled": true,
+    "reportFolder": "<projectFolder>/docs/api/",
+    "reportTempFolder": "<projectFolder>/node_modules/.cache/api-extractor/",
+    "reportFileName": "ngx-docx.api.md"
+  },
+  "docModel": { "enabled": false },
+  "dtsRollup": { "enabled": false },
+  "tsdocMetadata": { "enabled": false },
+  "messages": {
+    "compilerMessageReporting": { "default": { "logLevel": "warning" } },
+    "extractorMessageReporting": {
+      "default": { "logLevel": "warning" },
+      "ae-missing-release-tag": { "logLevel": "none" },
+      "ae-forgotten-export": { "logLevel": "warning" }
+    },
+    "tsdocMessageReporting": { "default": { "logLevel": "none" } }
+  }
+}

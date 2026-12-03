@@ -6,5 +6,120 @@
   },
   "newProjectRoot": "projects",
   "projects": {
+    "ngx-docx": {
+      "projectType": "library",
+      "root": "projects/ngx-docx",
+      "sourceRoot": "projects/ngx-docx/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/ngx-docx/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/ngx-docx/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ngx-docx/tsconfig.spec.json",
+            "setupFiles": ["projects/ngx-docx/src/test-setup.ts"],
+            "exclude": ["projects/ngx-docx/src/behavior/**"]
+          }
+        },
+        "test-behavior": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ngx-docx/tsconfig.spec.json",
+            "setupFiles": ["projects/ngx-docx/src/test-setup-behavior.ts"],
+            "include": ["projects/ngx-docx/src/behavior/**/*.spec.ts"]
+          }
+        }
+      }
+    },
+    "demo": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/demo",
+      "sourceRoot": "projects/demo/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/demo/src/main.ts",
+            "tsConfig": "projects/demo/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/demo/public"
+              },
+              {
+                "glob": "harfbuzz.wasm",
+                "input": "node_modules/@ronn/docx-engine/dist",
+                "output": ""
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@docx-editor.dev/fonts/assets",
+                "output": "/assets"
+              }
+            ],
+            "styles": [
+              "node_modules/@ronn/docx-engine/dist/editor.css",
+              "projects/demo/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "6MB",
+                  "maximumError": "8MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "zone": {
+              "polyfills": ["zone.js"],
+              "outputPath": "dist/demo-zone",
+              "fileReplacements": [
+                {
+                  "replace": "projects/demo/src/app/app.config.ts",
+                  "with": "projects/demo/src/app/app.config.zone.ts"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "demo:build:production"
+            },
+            "development": {
+              "buildTarget": "demo:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
   }
 }

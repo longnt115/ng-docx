@@ -1,0 +1,19 @@
+{
+  // API Extractor's view of this package. `tsup` emits the declarations; this config only
+  // RESOLVES them.
+  //
+  // The `paths` block is the load-bearing part. Core's own modules import sibling subpaths by
+  // package name (`@ronn/docx-engine/store`), which the exports map resolves back to `.ts`
+  // SOURCE. API Extractor cannot analyze a `.ts` entry and dies with an internal error, so the
+  // self-references are redirected at the built declarations instead.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@ronn/docx-engine": ["./dist/index.d.ts"],
+      "@ronn/docx-engine/contracts/types": ["./dist/contracts/types.d.ts"],
+      "@ronn/docx-engine/contracts/*": ["./dist/contracts/*.d.ts"],
+      "@ronn/docx-engine/*": ["./dist/*.d.ts"]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // oxlint lints the vendored engine only (packages/engine). The Angular projects use ESLint
+  // (eslint.config.mjs). Repository-specific rules live in scripts/oxlint/docx-rules.mjs.
+  //
+  // Changed from upstream (packages/engine/CHANGES.md, "Lint configuration"): the `react` plugin and
+  // every React, Vue, editor-api, and pro block are removed, because those packages do not exist
+  // here; the engine keeps the rules that applied to `packages/core`, retargeted to `packages/engine`.
+  "jsPlugins": ["./scripts/oxlint/docx-rules.mjs"],
+  "plugins": ["eslint", "typescript"],
+  // Only the rules below run. oxlint's default categories would add rules the engine has never
+  // enforced.
+  "categories": { "correctness": "off" },
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**"],
+  "overrides": [
+    {
+      "files": ["packages/engine/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+        "typescript/no-explicit-any": "warn",
+        "no-console": ["warn", { "allow": ["warn", "error"] }],
+        "prefer-const": "error",
+        "max-lines": ["error", { "max": 1000, "skipBlankLines": false, "skipComments": false }],
+        // Loop labels are minified to single characters, and an SSR module-runner transform can
+        // rewrite imported bindings in label position too. A minified label that collides with an
+        // imported binding emits a syntax error. The engine ships to consumers, so keep the emitted
+        // JS label-free.
+        "no-labels": "error"
+      }
+    },
+    // The engine bans the HTML-from-strings sinks and global `@keyframes` names. Tests are
+    // exempt: the ban guards the render path from file-derived strings, and test fixtures and
+    // cleanup (`innerHTML = ''`) never see one.
+    {
+      "files": ["packages/engine/src/**/*.{ts,tsx}"],
+      "rules": { "docx/no-html-sinks": "error", "docx/no-global-keyframes": "error" }
+    },
+    {
+      "files": ["packages/engine/src/**/__tests__/**", "packages/engine/src/**/*.test.{ts,tsx}"],
+      "rules": { "docx/no-html-sinks": "off", "docx/no-global-keyframes": "off" }
+    },
+    // The DOM-free engine lanes also ban spreading an array into a call. A file-controlled
+    // collection spread into varargs grows the argument stack with the document and throws on
+    // attacker-sized input. Tests spread bounded literal fixtures. In these lanes only
+    // `__tests__` is exempt, so a `*.test.ts` beside the source keeps the sink and keyframes checks.
+    {
+      "files": ["packages/engine/src/store/**/*.ts", "packages/engine/src/layout/**/*.ts"],
+      "rules": {
+        "docx/no-varargs-spread": "error",
+        "docx/no-html-sinks": "error",
+        "docx/no-global-keyframes": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/engine/src/store/**/__tests__/**",
+        "packages/engine/src/layout/**/__tests__/**"
+      ],
+      "rules": {
+        "docx/no-varargs-spread": "off",
+        "docx/no-html-sinks": "off",
+        "docx/no-global-keyframes": "off"
+      }
+    },
+    // The engine branches on the Word compatibility mode only through the named rules in
+    // src/layout/compatibility/, never by comparing mode numbers. The module itself classifies the
+    // numbers, and tests state modes as literal fixtures.
+    {
+      "files": ["packages/engine/src/**/*.{ts,tsx}"],
+      "rules": { "docx/no-raw-compatibility-mode": "error" }
+    },
+    {
+      "files": [
+        "packages/engine/src/layout/compatibility/**",
+        "packages/engine/src/**/__tests__/**",
+        "packages/engine/src/**/*.test.{ts,tsx}"
+      ],
+      "rules": { "docx/no-raw-compatibility-mode": "off" }
+    },
+    // Host window: the editor can be mounted in a pop-out window or an iframe, so editor DOM code
+    // never uses `instanceof` against a DOM constructor (false for another window's node).
+    // Upstream applies this to `src/editor/` and `src/output/` only, and pairs it with a long
+    // `no-restricted-globals` list (document, window, timers, observers, ...). That list is NOT
+    // carried over here (CHANGES.md, "Lint configuration"): it is a second, larger rule set that
+    // was not reviewed for this repository.
+    {
+      "files": ["packages/engine/src/editor/**/*.ts", "packages/engine/src/output/**/*.ts"],
+      "rules": { "docx/no-cross-realm-instanceof": "error" }
+    },
+    {
+      "files": ["packages/engine/src/**/__tests__/**", "packages/engine/src/**/*.test.{ts,tsx}"],
+      "rules": { "docx/no-cross-realm-instanceof": "off" }
+    },
+    // Per-file `max-lines` caps, copied from upstream and retargeted to packages/engine. Each cap
+    // sits above the 1000-line default for files that already exceed it; a cap is a ratchet.
+    {"files":["packages/engine/src/layout/table-borders.ts"],"rules":{"max-lines":["error",{"max":1100,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/editor/chrome-controls.ts","packages/engine/src/editor/surface-pointer.ts","packages/engine/src/store/__tests__/table-resize-ops.test.ts","packages/engine/src/store/__tests__/table-row-ops.test.ts"],"rules":{"max-lines":["error",{"max":1100,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/package/ooxml-drawing-rules.ts"],"rules":{"max-lines":["error",{"max":1200,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/editor/__tests__/docx-editor.test.ts","packages/engine/src/editor/__tests__/table-command-plan.test.ts","packages/engine/src/editor/docx-editor-images.ts","packages/engine/src/binding/tree-session.ts","packages/engine/src/store/store/tree-package-store.ts","packages/engine/src/store/store/tree-op-types.ts"],"rules":{"max-lines":["error",{"max":1310,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/layout/drawing-layout.ts","packages/engine/src/store/__tests__/image-resources.test.ts"],"rules":{"max-lines":["error",{"max":1400,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/layout/semantic-hit-test.ts","packages/engine/src/store/__tests__/table-column-ops.test.ts","packages/engine/src/store/package/image-resources.ts"],"rules":{"max-lines":["error",{"max":1450,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/editor/__tests__/surface-table-interaction.test.ts","packages/engine/src/store/__tests__/content-control-ops.test.ts","packages/engine/src/store/__tests__/drawing-package-edit.test.ts"],"rules":{"max-lines":["error",{"max":1600,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/store/tree-op-drawings.ts","packages/engine/src/store/store/tree-op-table-cell-properties.ts"],"rules":{"max-lines":["error",{"max":1650,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/contracts/editor.ts"],"rules":{"max-lines":["error",{"max":1700,"skipBlankLines":false,"skipComments":false}]}},
+    // paragraph-flow.ts and semantic-records.ts were ONE line over their upstream cap at the source
+    // commit (1701 against 1700, 1101 against 1100: upstream's own lint and cap check fail on them
+    // too). Their caps are raised by 10 here so this repository starts green; CHANGES.md records it.
+    {"files":["packages/engine/src/layout/paragraph-flow.ts"],"rules":{"max-lines":["error",{"max":1710,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/__tests__/table-cell-properties.test.ts"],"rules":{"max-lines":["error",{"max":1800,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/store/tree-op-content-controls.ts","packages/engine/src/store/package/drawing-projection.ts"],"rules":{"max-lines":["error",{"max":1850,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/layout/semantic-table-layout.ts"],"rules":{"max-lines":["error",{"max":1800,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/store/tree-op-tables.ts"],"rules":{"max-lines":["error",{"max":1900,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/package/ooxml-tree.ts"],"rules":{"max-lines":["error",{"max":2050,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/editor/docx-editor.ts"],"rules":{"max-lines":["error",{"max":2600,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/store/__tests__/ooxml-tree.test.ts"],"rules":{"max-lines":["error",{"max":2350,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/automation/plan.ts"],"rules":{"max-lines":["error",{"max":2950,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/layout/semantic-records.ts"],"rules":{"max-lines":["error",{"max":1110,"skipBlankLines":false,"skipComments":false}]}},
+    {"files":["packages/engine/src/layout/semantic-layout.ts"],"rules":{"max-lines":["error",{"max":2900,"skipBlankLines":false,"skipComments":false}]}}
+  ]
+}

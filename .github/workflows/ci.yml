@@ -1,0 +1,138 @@
+# Continuous integration for @ronn/ngx-docx and @ronn/docx-engine.
+#
+# Registry note: the development machine reached Angular 21 but NOT Angular 22 through a private
+# npm mirror (the mirror lacked @inquirer/ansi@^2.1.1, so `ng new` with @angular/cli@22 failed).
+# CI must use the public npm registry. The `registry-url` below and the lockfile decide what runs;
+# do not point a job at a mirror that lags behind npm.
+#
+# Three jobs gate a merge:
+#   checks          formatting, lint (ESLint for the Angular projects, oxlint for the engine), types
+#   tests           the unit tier (both change-detection modes) and the behavior tier (real engine)
+#   consumer-matrix packs the adapter once on the Angular 21 toolchain, then builds an app on
+#                   Angular 21 and on Angular 22 against those tarballs, zoneless and zone-based
+# The engine suite runs as a fourth job. It is ALLOWED TO FAIL for now: many of its tests need
+# fixture files from the upstream repository that were not copied pending a license review
+# (packages/engine/CHANGES.md, "Test status"). Remove `continue-on-error` when that list is empty.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Build the library (typecheck reads its declarations)
+        run: pnpm exec ng build ngx-docx
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - name: Public API snapshot
+        run: pnpm run api:check
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Build the engine (the behavior tier runs the real engine)
+        run: pnpm --dir packages/engine run build
+      - name: Third-party notices are current
+        run: pnpm run notices:check
+      - name: Unit tier (zone-based and zoneless)
+        run: pnpm exec ng test ngx-docx --watch=false
+      - name: Behavior tier (real engine, zoneless)
+        run: pnpm exec ng run ngx-docx:test-behavior --watch=false
+
+  engine:
+    name: Engine suite (known failures, see file header)
+    # Linux, not Windows: one known failure is Windows-only (a path separator in subpath-tables),
+    # and the suite needs several GiB per worker.
+    runs-on: ubuntu-latest
+    # The suite is memory hungry and its CI gate is not honest yet: see the header comment.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Engine tests
+        run: node scripts/test/run-parallel.mjs --jobs 3
+
+  consumer-matrix:
+    name: Consumer on Angular ${{ matrix.angular }}
+    runs-on: ubuntu-latest
+    needs: [checks, tests]
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: ['21', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Build the engine (the adapter peer needs its output)
+        run: pnpm --dir packages/engine run build
+      - name: Build the adapter on the Angular 21 toolchain
+        run: pnpm exec ng build ngx-docx
+      - name: Pack both packages
+        run: |
+          mkdir -p artifacts
+          npm pack ./dist/ngx-docx --pack-destination artifacts
+          npm pack ./packages/engine --pack-destination artifacts
+      - name: Create an Angular ${{ matrix.angular }} application
+        run: |
+          pnpm dlx @angular/cli@${{ matrix.angular }} new consumer \
+            --skip-git --package-manager=pnpm --style=css --ssr=false --routing=false --defaults
+      - name: Install the packed packages
+        run: |
+          cd consumer
+          pnpm add ../artifacts/ronn-ngx-docx-*.tgz ../artifacts/ronn-docx-engine-*.tgz \
+            @docx-editor.dev/fonts@2.41.1 zone.js
+      - name: Point the application at the adapter (README recipe)
+        run: node tools/ci/configure-consumer.mjs consumer --zone
+      - name: Build, zoneless
+        run: pnpm --dir consumer exec ng build
+      - name: Build, zone-based
+        run: pnpm --dir consumer exec ng build --configuration zone

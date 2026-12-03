@@ -1,0 +1,22 @@
+{
+  "stories": [
+    {
+      "partName": "/word/document.xml",
+      "paragraphs": [
+        {
+          "ordinal": 0,
+          "path": "0",
+          "paraId": "5C0B453E",
+          "text": "NGX-DOCX「あ」「い」、。（テ）」「、「",
+          "paragraphProperties": [],
+          "runProperties": [
+            ["b", "kern(val=2)", "rFonts(eastAsia=Yu Mincho)", "sz(val=48)"],
+            ["kern(val=2)", "rFonts(eastAsia=Yu Mincho)", "sz(val=48)"]
+          ],
+          "genericStructure": []
+        }
+      ],
+      "structure": ["0 p"]
+    }
+  ]
+}
