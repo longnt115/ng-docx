@@ -22,6 +22,8 @@ import { packagedFonts } from '@docx-editor.dev/fonts';
         (fontError)="fontErrors.set(fontErrors() + 1)"
         (loadError)="onLoadError($event)"
       />
+    } @else if (sampleFetchError(); as message) {
+      <p role="alert">Could not load sample.docx: {{ message }}</p>
     } @else {
       <p>Loading sample.docx...</p>
     }
@@ -30,6 +32,7 @@ import { packagedFonts } from '@docx-editor.dev/fonts';
 export class App {
   protected readonly editor = viewChild(NgDocxEditorComponent);
   protected readonly bytes = signal<ArrayBuffer | null>(null);
+  protected readonly sampleFetchError = signal<string | null>(null);
   protected readonly zoom = signal<number | undefined>(undefined);
   protected readonly mode = signal<'edit' | 'view' | 'suggesting' | undefined>(undefined);
   protected readonly fonts = packagedFonts();
@@ -40,8 +43,14 @@ export class App {
 
   constructor() {
     fetch('sample.docx')
-      .then((response) => response.arrayBuffer())
-      .then((bytes) => this.bytes.set(bytes));
+      .then((response) => {
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        return response.arrayBuffer();
+      })
+      .then((bytes) => this.bytes.set(bytes))
+      .catch((error: unknown) =>
+        this.sampleFetchError.set(error instanceof Error ? error.message : String(error))
+      );
     (globalThis as { __demo?: unknown }).__demo = this;
   }
 
